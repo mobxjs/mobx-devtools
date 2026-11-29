@@ -32,7 +32,8 @@ export default function ChangeDataViewerPopover({
     otype === 'string' ||
     value === null ||
     value === undefined ||
-    otype === 'boolean'
+    otype === 'boolean' ||
+    otype === 'bigint'
   ) {
     return <PreviewValue data={value} className={className} path={path} />;
   }
@@ -61,6 +62,7 @@ export default function ChangeDataViewerPopover({
     >
       <span
         data-hook="ChangeDataViewerPopover"
+        data-path={JSON.stringify(path)}
         className={`${css(styles.trigger)} ${className}`}
         // eslint-disable-next-line react/jsx-no-bind
         onContextMenu={e => {

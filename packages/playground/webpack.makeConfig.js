@@ -15,6 +15,7 @@ exports.makeConfig = ({
     'counter-auto',
     'todo-6',
     'todo-local-6',
+    'inspect-fixtures',
   ],
   plainDevtool = false,
 }) => ({
@@ -67,6 +68,8 @@ exports.makeConfig = ({
           loader: 'babel-loader',
           options: {
             cacheDirectory: true,
+            // test/fixtures is CommonJS, so it can be shared with plain-Node e2e tests
+            sourceType: 'unambiguous',
             presets: ['@babel/preset-env', '@babel/preset-react'],
             plugins: [
               ['@babel/plugin-proposal-decorators', { legacy: true }],

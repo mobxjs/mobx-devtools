@@ -13,6 +13,22 @@ const renderSparseArrayHole = (count, key) => (
   </li>
 );
 
+// Map keys and set values can be any value, but a row name must be text.
+const entryName = key => {
+  if (key === null || typeof key !== 'object') return String(key);
+  if (Array.isArray(key)) return `Array[${key.length}]`;
+  switch (key[symbols.type]) {
+    case undefined:
+      return '{…}';
+    case 'symbol':
+      return key[symbols.name];
+    case 'function':
+      return `${key[symbols.name] || 'fn'}()`;
+    default:
+      return `${key[symbols.name] || ''}{…}`;
+  }
+};
+
 export default class DataView extends React.Component {
   static propTypes = {
     startOpen: PropTypes.bool,
@@ -96,19 +112,16 @@ export default class DataView extends React.Component {
           />,
         );
       });
-    } else if (isMap) {
+    } else if (isMap || isSet) {
       if (value[symbols.entries]) {
         value[symbols.entries].forEach(([key], i) =>
           elements.push(
-            this.renderItem(key, key, editable, this.props.path.concat([symbols.entries, i, 1])),
-          ),
-        );
-      }
-    } else if (isSet) {
-      if (value[symbols.entries]) {
-        value[symbols.entries].forEach(([key], i) =>
-          elements.push(
-            this.renderItem(key, key, editable, this.props.path.concat([symbols.entries, i, 1])),
+            this.renderItem(
+              entryName(key),
+              i,
+              editable,
+              this.props.path.concat([symbols.entries, i, 1]),
+            ),
           ),
         );
       }
