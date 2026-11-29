@@ -345,13 +345,9 @@ describe('Inspecting values in the Changes tab', function test() {
 
   const checkCase = async name => {
     await showCase(name);
-    // Expand the `mutate` log item and use the popover of a nested change: a click inside the
-    // popover of the top-level item also toggles that item (see the known failure test below).
-    await devtoolPage.getByText('mutate', { exact: true }).click();
-    const trigger = devtoolPage.locator(`${TRIGGER}[data-path^='["children"']`).first();
-    await trigger.waitFor();
-
-    const { popover, rootPath } = await openPopover(trigger);
+    const { popover, rootPath } = await openPopover(
+      devtoolPage.locator(`${TRIGGER}[data-path='["object"]']`),
+    );
     await expandAll(popover, rootPath.length);
     const rows = await collectRows(popover);
     assert.deepEqual(pageErrors, [], 'uncaught errors');
@@ -389,32 +385,22 @@ describe('Inspecting values in the Changes tab', function test() {
     });
   });
 
-  // Known failure: React events bubble through the popover portal to the log item head, so a
-  // click inside the value popover of an action toggles the action's log item. Reopening the
-  // item loads its details, which replace the inspected value with an uninspected one, and the
-  // popover then shows a spinner forever.
-  (RUN_KNOWN_FAILURES ? it : it.skip)(
-    'a click inside a value popover does not toggle the log item behind it (known failure)',
-    async () => {
-      await showCase('primitives');
-      const { popover } = await openPopover(
-        devtoolPage.locator(`${TRIGGER}[data-path='["object"]']`),
-      );
-      const nested = devtoolPage.locator(`${TRIGGER}[data-path^='["children"']`);
-      const nestedBefore = await nested.count();
-      await popover
-        .locator(`li[data-path='["object","value"]'] [data-hook="DataItem-opener"]`)
-        .click();
-      await devtoolPage.waitForTimeout(1000);
-      assert.equal(await nested.count(), nestedBefore, 'log item stays as it was');
-      assert.equal(
-        await popover
-          .locator(`li[data-path='["object","value"]'] [data-hook="DataItem-opener"]`)
-          .getAttribute('data-open'),
-        'true',
-        'value is expanded',
-      );
-      await closePopover();
-    },
-  );
+  // The popover is a portal, so React click events from it bubble to the log item behind it.
+  // Toggling a collapsed log item loads its details, which replace the inspected value with an
+  // uninspected one, and the popover then shows a spinner forever.
+  it('clicks on a value popover and in it do not toggle the log item behind it', async () => {
+    await showCase('primitives');
+    const nested = devtoolPage.locator(`${TRIGGER}[data-path^='["children"']`);
+    const { popover } = await openPopover(
+      devtoolPage.locator(`${TRIGGER}[data-path='["object"]']`),
+    );
+    const opener = popover.locator(
+      `li[data-path='["object","value"]'] > div > [data-hook="DataItem-opener"]`,
+    );
+    await opener.click();
+    await popover.locator(`li[data-path='["object","value","str"]']`).waitFor();
+    assert.equal(await opener.getAttribute('data-open'), 'true', 'value is expanded');
+    assert.equal(await nested.count(), 0, 'log item stays collapsed');
+    await closePopover();
+  });
 });

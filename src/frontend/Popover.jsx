@@ -59,6 +59,10 @@ export default function PopoverTrigger({
 
   const child = React.Children.only(children);
 
+  // The popover is a portal, so React events from it bubble to the trigger's React parents (e.g. a
+  // collapsible log item). Keep clicks on the trigger and in the popover to the popover.
+  const stopPropagation = e => e.stopPropagation();
+
   const setRef = useCallback(
     node => {
       refs.setReference(node);
@@ -71,7 +75,10 @@ export default function PopoverTrigger({
 
   return (
     <>
-      {React.cloneElement(child, getReferenceProps({ ref: setRef }))}
+      {React.cloneElement(
+        child,
+        getReferenceProps({ ref: setRef, onClick: requireClick ? stopPropagation : undefined }),
+      )}
       {isOpen && content && (
         <FloatingPortal>
           <div
@@ -91,7 +98,7 @@ export default function PopoverTrigger({
               maxHeight: 'calc(100vh - 40px)',
               maxWidth: 'calc(100vw - 40px)',
             }}
-            {...getFloatingProps()}
+            {...getFloatingProps({ onClick: stopPropagation })}
           >
             {withArrow && (
               <FloatingArrow
