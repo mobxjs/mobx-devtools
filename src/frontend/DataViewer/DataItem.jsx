@@ -102,7 +102,12 @@ export default class DataItem extends React.Component {
     }
     if (this.isDeptreeNode() && this.value.dependencies.length === 0) return null;
     return (
-      <div onClick={this.toggleOpen} className={css(styles.opener)}>
+      <div
+        onClick={this.toggleOpen}
+        className={css(styles.opener)}
+        data-hook="DataItem-opener"
+        data-open={String(this.state.open)}
+      >
         {this.state.open ? (
           <span className={css(styles.expandedArrow)} />
         ) : (
@@ -117,16 +122,21 @@ export default class DataItem extends React.Component {
     const complex = !this.isSimple();
 
     return (
-      <li>
+      <li data-path={JSON.stringify(this.props.path)}>
         <div className={css(styles.head)}>
           {this.renderOpener()}
           <div
             className={css([styles.name, complex && styles.nameComplex])}
             onClick={this.toggleOpen}
+            data-hook="DataItem-name"
           >
             {truncate(this.props.name)}:
           </div>
-          <div onContextMenu={this.handleContextMenu} className={css(styles.preview)}>
+          <div
+            onContextMenu={this.handleContextMenu}
+            className={css(styles.preview)}
+            data-hook="DataItem-preview"
+          >
             <PreviewValue
               editable={this.props.editable && this.isSimple()}
               path={this.props.path}

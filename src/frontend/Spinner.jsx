@@ -1,7 +1,7 @@
 import React from 'react';
 import { css, StyleSheet } from 'aphrodite';
 
-export default () => <div className={css(styles.spinner)} />;
+export default () => <div className={css(styles.spinner)} data-hook="Spinner" />;
 
 const styles = StyleSheet.create({
   spinner: {

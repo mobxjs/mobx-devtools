@@ -61,6 +61,7 @@ export default function ChangeDataViewerPopover({
     >
       <span
         data-hook="ChangeDataViewerPopover"
+        data-path={JSON.stringify(path)}
         className={`${css(styles.trigger)} ${className}`}
         // eslint-disable-next-line react/jsx-no-bind
         onContextMenu={e => {
