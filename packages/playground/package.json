@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "mobx-devtools-playground",
-  "version": "0.9.33",
+  "version": "0.9.34",
   "engines": {
     "node": ">=20"
   },
