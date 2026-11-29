@@ -28,20 +28,31 @@ export default class DataItem extends React.Component {
   }
 
   componentDidMount() {
-    if (this.state.open && this.value && this.value[symbols.inspected] === false) {
+    this.syncOpen();
+  }
+
+  componentDidUpdate() {
+    this.value = this.props.getValueByPath(this.props.path);
+    this.syncOpen();
+  }
+
+  // Inspected values open by themselves (that is how a row opens when its inspect result
+  // arrives), but not a value that is also one of its ancestors: it would open inside itself forever.
+  syncOpen() {
+    const inspected = this.value && this.value[symbols.inspected];
+    if (this.state.open && inspected === false) {
       this.setState({ open: false });
-    } else if (!this.state.open && this.value && this.value[symbols.inspected] === true) {
+    } else if (!this.state.open && inspected === true && !this.isOwnAncestor()) {
       this.setState({ open: true });
     }
   }
 
-  componentDidUpdate(prevProps) {
-    this.value = this.props.getValueByPath(this.props.path);
-    if (this.state.open && this.value && this.value[symbols.inspected] === false) {
-      this.setState({ open: false });
-    } else if (!this.state.open && this.value && this.value[symbols.inspected] === true) {
-      this.setState({ open: true });
+  isOwnAncestor() {
+    const { path, getValueByPath } = this.props;
+    for (let i = path.length - 1; i > 0; i -= 1) {
+      if (getValueByPath(path.slice(0, i)) === this.value) return true;
     }
+    return false;
   }
 
   toggleOpen = () => {

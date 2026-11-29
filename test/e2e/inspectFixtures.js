@@ -17,20 +17,10 @@ const { cases, LONG_STRING } = require('../fixtures/trickyValues');
 
 // Cases that fail today. They stay in the fixture and are skipped here. Run them with
 // INSPECT_KNOWN_FAILURES=1 to see the current failures; remove a case from this list once it passes.
-const NAME_CRASH = 'crashes the panel: DataView passes the key to DataItem as the row name';
-// DataItem opens a row by itself when its value is already inspected, so a reference back to an
-// inspected ancestor opens again and again.
-const AUTO_OPEN_LOOP = 'the panel opens the value inside itself forever (React error #185)';
 const KNOWN_FAILURES = {
   primitives:
     'Chrome extension messaging is JSON: undefined keys are dropped, NaN and Infinity show as null',
-  setWithNonCloneableValues: `a set entry that is not a primitive ${NAME_CRASH}`,
-  setOfObjects: `a set entry that is not a primitive ${NAME_CRASH}`,
-  mapObjectKeys: `an object map key ${NAME_CRASH}`,
-  mapSymbolKeys: `a symbol map key ${NAME_CRASH}`,
-  mapOtherPrimitiveKeys: 'a null map key crashes the panel (truncate(null) in DataItem)',
-  cyclesMap: AUTO_OPEN_LOOP,
-  cyclesInstance: AUTO_OPEN_LOOP,
+  mapOtherPrimitiveKeys: 'Chrome extension messaging is JSON: an undefined map key shows as null',
   bigint:
     'BigInt can not be sent through Chrome extension messaging ("Could not serialize message")',
 };
@@ -53,6 +43,13 @@ const DISPLAY_RULES = {
   specialObjects: row => {
     assert.equal(row('fn').preview, 'namedFn()', 'functions show as name()');
     assert.equal(row('instance').preview, 'Point{…}', 'class instances show as ClassName{…}');
+  },
+  setWithNonCloneableValues: row => {
+    assert.deepEqual(row('plainSet').childNames, ['namedFn()'], 'set entry names');
+    assert.deepEqual(row('observableSet').childNames, ['Point{…}'], 'set entry names');
+  },
+  mapObjectKeys: row => {
+    assert.deepEqual(row().childNames, ['{…}', 'Point{…}'], 'object map keys show like a preview');
   },
   throwingGetter: row => {
     assert.equal(row('bad').preview, 'SerializerError', 'a throwing getter shows SerializerError');
