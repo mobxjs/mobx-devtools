@@ -16,6 +16,11 @@ if [ "$BRANCH" != "master" ]; then
   exit 1
 fi
 
+if [ "$(gh api 'repos/{owner}/{repo}' --jq .permissions.push)" != "true" ]; then
+  echo "Error: The active gh account can't create releases in this repo. Run 'gh auth switch' first."
+  exit 1
+fi
+
 git pull --ff-only origin master
 
 # --- Bump version ---
@@ -34,6 +39,9 @@ npm run build
 git add -A
 git commit -m "chore: Release $VERSION"
 git push origin master
+
+# Source code of the release commit, for the Firefox (AMO) review
+npm run build:firefox-source
 
 gh release create "$VERSION" \
   --title "$VERSION" \
@@ -60,3 +68,4 @@ echo ""
 echo "Zip files:"
 echo "  ./lib/chrome.zip"
 echo "  ./lib/firefox.zip"
+echo "  ./lib/firefox-source.zip  (Firefox asks for the source code)"
