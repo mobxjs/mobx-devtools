@@ -4,6 +4,7 @@ on:
   push:
     paths: ['packages/mobx-devtools-mst/**', '.github/**']
     branches: ['master']
+  workflow_dispatch:
 
 jobs:
   publish-npm:
