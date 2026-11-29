@@ -274,6 +274,9 @@ function valueToText(value) {
   if (typeof value === 'number') {
     return value.toString();
   }
+  if (typeof value === 'bigint') {
+    return `${value}n`;
+  }
   if (value instanceof Date) {
     return value.toString();
   }

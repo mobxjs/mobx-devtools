@@ -32,7 +32,8 @@ export default function ChangeDataViewerPopover({
     otype === 'string' ||
     value === null ||
     value === undefined ||
-    otype === 'boolean'
+    otype === 'boolean' ||
+    otype === 'bigint'
   ) {
     return <PreviewValue data={value} className={className} path={path} />;
   }

@@ -15,17 +15,6 @@ const prepare = require('../prepare');
 const { startDevServer } = require('../../packages/playground/webpack.makeConfig');
 const { cases, LONG_STRING } = require('../fixtures/trickyValues');
 
-// Cases that fail today. They stay in the fixture and are skipped here. Run them with
-// INSPECT_KNOWN_FAILURES=1 to see the current failures; remove a case from this list once it passes.
-const KNOWN_FAILURES = {
-  primitives:
-    'Chrome extension messaging is JSON: undefined keys are dropped, NaN and Infinity show as null',
-  mapOtherPrimitiveKeys: 'Chrome extension messaging is JSON: an undefined map key shows as null',
-  bigint:
-    'BigInt can not be sent through Chrome extension messaging ("Could not serialize message")',
-};
-
-const RUN_KNOWN_FAILURES = process.env.INSPECT_KNOWN_FAILURES === '1';
 const MAX_EXPANDS = 200;
 const INSPECT_TIMEOUT = 5000;
 const ENTRIES = '@@entries';
@@ -50,6 +39,9 @@ const DISPLAY_RULES = {
   },
   mapObjectKeys: row => {
     assert.deepEqual(row().childNames, ['{…}', 'Point{…}'], 'object map keys show like a preview');
+  },
+  bigint: row => {
+    assert.equal(row('big').preview, '10n', 'a BigInt shows with the n suffix');
   },
   throwingGetter: row => {
     assert.equal(row('bad').preview, 'SerializerError', 'a throwing getter shows SerializerError');
@@ -370,9 +362,7 @@ describe('Inspecting values in the Changes tab', function test() {
   };
 
   Object.keys(cases).forEach(name => {
-    const known = KNOWN_FAILURES[name];
-    const define = known && !RUN_KNOWN_FAILURES ? it.skip : it;
-    define(known ? `${name} (known failure: ${known})` : name, async () => {
+    it(name, async () => {
       try {
         await checkCase(name);
       } catch (e) {

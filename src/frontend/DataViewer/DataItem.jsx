@@ -82,7 +82,8 @@ export default class DataItem extends React.Component {
       otype === 'string' ||
       value === null ||
       value === undefined ||
-      otype === 'boolean'
+      otype === 'boolean' ||
+      otype === 'bigint'
     );
   }
 

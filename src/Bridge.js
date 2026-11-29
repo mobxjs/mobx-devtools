@@ -38,6 +38,17 @@ function serialize(data, path = [], seen = new Map(), propToExtract) {
           [symbols.name]: data.name,
         };
       }
+      // Chrome extension messaging is JSON, which drops undefined, turns NaN and Infinity into null
+      // and throws on BigInt. Send them as markers; deserialize() turns them back into values.
+      if (data === undefined) {
+        return { [symbols.type]: 'undefined' };
+      }
+      if (typeof data === 'number' && !Number.isFinite(data)) {
+        return { [symbols.type]: 'number', [symbols.name]: String(data) };
+      }
+      if (typeof data === 'bigint') {
+        return { [symbols.type]: 'bigint', [symbols.name]: String(data) };
+      }
       return data;
     }
 
@@ -130,6 +141,15 @@ const deserialize = (data, root) => {
   }
   if (data[symbols.reference]) {
     return data[symbols.reference].reduce((acc, next) => acc[next], root || data);
+  }
+  switch (data[symbols.type]) {
+    case 'undefined':
+      return undefined;
+    case 'number':
+      return Number(data[symbols.name]);
+    case 'bigint':
+      return BigInt(data[symbols.name]); // eslint-disable-line no-undef
+    default:
   }
   for (const prop in data) {
     if (Object.prototype.hasOwnProperty.call(data, prop)) {
